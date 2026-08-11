@@ -71,8 +71,8 @@ const game = (() => {
     Player('playerTwo', 'O')];
 
   let curPlayer = players[0];
-
   let winner;
+  const board = gameboard.getBoard();
   
   function switchPlayer() {
     curPlayer = (curPlayer === players[0] ? players[1] : players[0]);
@@ -80,10 +80,14 @@ const game = (() => {
   }
 
   const playRound = (row, col) => {
+    const selectedCell = board[row][col];
+    if(selectedCell.getValue() !== '') {
+      return;
+    }
     gameboard.move(row, col, curPlayer.getToken());
     // 判断当前对局情况
     let cellEmptyNum = 0;
-    const board = gameboard.getBoard();
+    
     outer: for(let i = 0; i < board.length; i++) {
       for(let j = 0; j < board[i].length; j++) {
         const cell = board[i][j];
@@ -155,10 +159,17 @@ const game = (() => {
 
   const playAgain = () => {
     gameboard.clear();
+    winner = null;
     curPlayer = players[0];
+    console.log(`轮到${curPlayer.getName()}走棋了`);
+    gameboard.prinboard();
+  }
+
+  const setPlayerName = (playerIndex, playerName) => {
+    players[playerIndex].setName(playerName);
   }
 
   console.log(`轮到${curPlayer.getName()}走棋了`);
 
-  return {switchPlayer, playRound, getWinner, playAgain};
+  return {switchPlayer, playRound, getWinner, playAgain, setPlayerName};
 })();
