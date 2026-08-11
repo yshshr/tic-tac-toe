@@ -1,0 +1,164 @@
+const gameboard = (() => {
+  const board = [];
+  const rows = 3;
+  const columns = 3;
+
+  // 初始化
+  for(let i = 0; i < rows; i++) {
+    board[i] = [];
+    for(let j = 0; j < columns; j ++) {
+      board[i].push(Cell());
+    }
+  }
+
+  // 落棋
+  const move = (row, col, token) => {
+    const cell = board[row][col];
+    if(cell.getValue() === '') {
+      cell.setValue(token);
+    }
+  }
+
+  const prinboard = () => {
+    const printableBoard = board.map((row) => {
+      return row.map((cell) => cell.getValue())
+    });
+    console.log(printableBoard);
+  }
+
+  // 清理棋盘
+  const clear = () => {
+    for(let i = 0; i < rows; i++) {
+      for(let j = 0; j < columns; j ++) {
+        board[i][j].setValue('');
+      }
+    }
+  }
+
+  const getBoard = () => board;
+
+  prinboard();
+
+  return {move, prinboard, clear, getBoard};
+})();
+
+function Cell() {
+  let token = '';
+
+  const getValue = () => token;
+  const setValue = (value) => {
+    token = value;
+  }
+
+  return {getValue, setValue, token};
+}
+
+function Player(playerName, playerToken) {
+  let name = playerName;
+  const token = playerToken;
+
+  const getName = () => name;
+  const setName = (playerName) => {
+    name = playerName;
+  }
+  const getToken = () => token;
+
+  return {getName, setName, getToken};
+}
+
+const game = (() => {
+  const players = [Player('playerOne', 'X'), 
+    Player('playerTwo', 'O')];
+
+  let curPlayer = players[0];
+
+  let winner;
+  
+  function switchPlayer() {
+    curPlayer = (curPlayer === players[0] ? players[1] : players[0]);
+    console.log(`轮到${curPlayer.getName()}走棋了`);
+  }
+
+  const playRound = (row, col) => {
+    gameboard.move(row, col, curPlayer.getToken());
+    // 判断当前对局情况
+    let cellEmptyNum = 0;
+    const board = gameboard.getBoard();
+    outer: for(let i = 0; i < board.length; i++) {
+      for(let j = 0; j < board[i].length; j++) {
+        const cell = board[i][j];
+        if(cell.getValue() === '') {
+          cellEmptyNum ++;
+        }
+        if(cell.getValue() !== curPlayer.getToken()) {
+          continue;
+        }
+        //行检查
+        if(j === 0) {
+          for(let colcheck = 1; colcheck < board[i].length; colcheck ++) {
+            if(board[i][colcheck].getValue() !== cell.getValue()) {
+              break;
+            } else if(colcheck ===  board[i].length - 1) {
+              winner = curPlayer;
+              break outer;
+            }
+          }
+        }
+
+        // 列检查
+        if(i === 0) {
+          for(let rowcheck = 1; rowcheck < board.length; rowcheck ++) {
+            if(board[rowcheck][j].getValue() !== cell.getValue()) {
+              break;
+            }else if(rowcheck === board.length - 1) {
+              winner = curPlayer;
+              break outer;
+            }
+          }
+        }
+
+        // 对角检查
+        if(i === 0 && j === 0) {
+          for(let rowcolCheck = 1; rowcolCheck < board.length; rowcolCheck ++) {
+            if(board[rowcolCheck][rowcolCheck].getValue() !== cell.getValue()) {
+              break;
+            }else if(rowcolCheck === board.length - 1) {
+              winner = curPlayer;
+              break outer;
+            }
+          }
+        }
+        if(i === 0 && j === board[i].length -1) {
+          for(let rowcolCheck = 1; rowcolCheck < board.length; rowcolCheck ++) {
+            if(board[rowcolCheck][j - rowcolCheck].getValue() !== cell.getValue()) {
+              break;
+            }else if(rowcolCheck === board.length - 1) {
+              winner = curPlayer;
+              break outer;
+            }
+          }
+        }
+      }
+    }
+    if(winner) {
+      console.log(`获胜者是${winner.getName()}`);
+    }else if(cellEmptyNum === 0) {
+      console.log('平局!');
+    }
+
+
+    switchPlayer();
+    gameboard.prinboard();
+  }
+
+  const getWinner = () => winner;
+
+  const playAgain = () => {
+    gameboard.clear();
+    curPlayer = players[0];
+  }
+
+  console.log(`轮到${curPlayer.getName()}走棋了`);
+
+  return {switchPlayer, playRound, getWinner, playAgain};
+})();
