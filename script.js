@@ -10,7 +10,6 @@ const gameboard = (() => {
       board[i].push(Cell(i, j));
     }
   }
-
   // 落棋
   const move = (row, col, token) => {
     const cell = board[row][col];
@@ -18,14 +17,12 @@ const gameboard = (() => {
       cell.setValue(token);
     }
   }
-
   const prinboard = () => {
     const printableBoard = board.map((row) => {
       return row.map((cell) => cell.getValue())
     });
     console.log(printableBoard);
   }
-
   // 清理棋盘
   const clear = () => {
     for(let i = 0; i < rows; i++) {
@@ -34,9 +31,7 @@ const gameboard = (() => {
       }
     }
   }
-
   const getBoard = () => board;
-
   prinboard();
 
   return {move, prinboard, clear, getBoard};
@@ -54,14 +49,12 @@ function Cell(rowIndex, colIndex) {
   const getIndexs = () => {
    return {row, col};
   }
-
   return {getValue, setValue, token, getIndexs};
 }
 
 function Player(playerName, playerToken) {
   let name = playerName;
   const token = playerToken;
-
   const getName = () => name;
   const setName = (playerName) => {
     name = playerName;
@@ -90,7 +83,7 @@ const game = (() => {
       return;
     }
     gameboard.move(row, col, curPlayer.getToken());
-    
+
     // 判断当前对局情况
     let cellEmptyNum = 0;
     
@@ -156,8 +149,6 @@ const game = (() => {
       winner = {result: 'tie'};
       console.log('平局!');
     }
-
-
     switchPlayer();
     gameboard.prinboard();
   }
@@ -175,9 +166,7 @@ const game = (() => {
   const setPlayerName = (playerIndex, playerName) => {
     players[playerIndex].setName(playerName);
   }
-
   const getBoard = () => gameboard.getBoard();
-
   const getCurPlayer = () => curPlayer;
 
   console.log(`轮到${curPlayer.getName()}走棋了`);
@@ -189,6 +178,9 @@ const displayController = (() => {
   const boardDiv = document.querySelector('.board');
   const turnh1 = document.querySelector('.turn');
   const winnerDisplay = document.querySelector('.winner-displayer');
+  const playAgainBtn = document.querySelector('.winner-displayer > button');
+  const playerOne = document.querySelector('#playerOneName');
+  const playerTwo = document.querySelector('#playerTwoName');
 
   function updateScreen() {
     boardDiv.innerHTML = '';
@@ -228,22 +220,31 @@ const displayController = (() => {
       }
       const winnerh1 = document.createElement('h1');
       winnerh1.textContent = displayMsg;
-      winnerDisplay.appendChild(winnerh1);
-      const playAgainBtn = document.createElement('button');
-      playAgainBtn.textContent = '重新开始';
-      playAgainBtn.addEventListener('click', playAgain);
-      winnerDisplay.appendChild(playAgainBtn);
-      boardDiv.classList.toggle('disableBoard');
+      winnerDisplay.insertBefore(winnerh1, playAgainBtn);
+      boardDiv.classList.add('disableBoard');
     }
   }
 
-  function playAgain() {
+  playAgainBtn.addEventListener('click', playAgainHandler);
+  function playAgainHandler() {
     game.playAgain();
     updateScreen();
-    boardDiv.classList.toggle('disableBoard');
-    winnerDisplay.innerHTML = '';
+    boardDiv.classList.remove('disableBoard');
+    const playBtn = document.querySelector('.winner-displayer > button');
+    playBtn.textContent = '重新开始';
+    const resulth1 = document.querySelector('.winner-displayer > h1');
+    if (resulth1) {
+      winnerDisplay.removeChild(resulth1);
+    }
+  }
+
+  playerOne.addEventListener('focusout', inputHandler);
+  playerTwo.addEventListener('focusout', inputHandler);
+  function inputHandler(e) {
+    const input = e.target;
+    game.setPlayerName(Number(input.dataset.playerIndex), input.value);
+    updateScreen();
   }
 
   updateScreen();
-
 })();

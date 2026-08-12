@@ -10,14 +10,24 @@
 <body>
   <div class="container">
     <div class="intro">
-
+      <p>
+        井字棋（Tic-Tac-Toe）是一种在3×3网格上进行的双人策略游戏，因格线排成井字且不画边框的特征而得名。游戏仅需纸笔为工具，双方轮流标记"X"或"O"，先在横、竖或对角线连成三子者获胜，无胜负时以平局告终
+      </p>
+      <div>
+        <label for="playerOneName">玩家1</label>
+        <input type="text" id="playerOneName" data-player-index="0">
+      </div>
+      <div>
+        <label for="playerTwoName">玩家2</label>
+        <input type="text" id="playerTwoName" data-player-index="1">
+      </div>
     </div>
     <h1 class="turn"></h1>
-    <div class="board">
+    <div class="board disableBoard">
 
     </div>
     <div class="winner-displayer">
-
+      <button>开始</button>
     </div>
   </div>
 </body>
