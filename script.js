@@ -7,7 +7,7 @@ const gameboard = (() => {
   for(let i = 0; i < rows; i++) {
     board[i] = [];
     for(let j = 0; j < columns; j ++) {
-      board[i].push(Cell());
+      board[i].push(Cell(i, j));
     }
   }
 
@@ -42,15 +42,20 @@ const gameboard = (() => {
   return {move, prinboard, clear, getBoard};
 })();
 
-function Cell() {
+function Cell(rowIndex, colIndex) {
   let token = '';
+  const row = rowIndex;
+  const col = colIndex;
 
   const getValue = () => token;
   const setValue = (value) => {
     token = value;
   }
+  const getIndexs = () => {
+   return {row, col};
+  }
 
-  return {getValue, setValue, token};
+  return {getValue, setValue, token, getIndexs};
 }
 
 function Player(playerName, playerToken) {
@@ -72,7 +77,6 @@ const game = (() => {
 
   let curPlayer = players[0];
   let winner;
-  const board = gameboard.getBoard();
   
   function switchPlayer() {
     curPlayer = (curPlayer === players[0] ? players[1] : players[0]);
@@ -80,11 +84,13 @@ const game = (() => {
   }
 
   const playRound = (row, col) => {
+    const board = gameboard.getBoard();
     const selectedCell = board[row][col];
     if(selectedCell.getValue() !== '') {
       return;
     }
     gameboard.move(row, col, curPlayer.getToken());
+    
     // 判断当前对局情况
     let cellEmptyNum = 0;
     
@@ -169,7 +175,45 @@ const game = (() => {
     players[playerIndex].setName(playerName);
   }
 
+  const getBoard = () => gameboard.getBoard();
+
+  const getCurPlayer = () => curPlayer;
+
   console.log(`轮到${curPlayer.getName()}走棋了`);
 
-  return {switchPlayer, playRound, getWinner, playAgain, setPlayerName};
+  return {switchPlayer, playRound, getWinner, playAgain, setPlayerName, getBoard, getCurPlayer};
+})();
+
+const displayController = (() => {
+  const boardDiv = document.querySelector('.board');
+  const turnh1 = document.querySelector('.turn');
+
+  function updateScreen() {
+    boardDiv.innerHTML = '';
+    const board = game.getBoard();
+    board.forEach(row => {
+      row.forEach(cell => {
+        const btn = document.createElement('button');
+        btn.textContent = cell.getValue();
+        btn.setAttribute('data-row', cell.getIndexs().row);
+        btn.setAttribute('data-col', cell.getIndexs().col);
+        boardDiv.appendChild(btn);
+      })
+    });
+    const curPlayer = game.getCurPlayer();
+    turnh1.textContent = `轮到${curPlayer.getName()}走棋了`;
+  }
+
+  boardDiv.addEventListener('click', playerMoveHandler);
+  function playerMoveHandler(e) {
+    const rowIndex = e.target.dataset.row;
+    const colIndex = e.target.dataset.col;
+  
+    game.playRound(rowIndex, colIndex);
+    updateScreen();
+
+  }
+
+  updateScreen();
+
 })();

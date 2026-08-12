@@ -1,0 +1,10 @@
+.board {
+  background-color: rgb(165, 165, 83);
+  width: 400px;
+  height: 400px;
+  padding: 10px;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
