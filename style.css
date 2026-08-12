@@ -1,5 +1,37 @@
+body {
+  font-family: -apple-system, "Noto Sans", "Helvetica Neue", Helvetica, "Nimbus Sans L", Arial, "Liberation Sans", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Source Han Sans CN", "Microsoft YaHei", "Wenquanyi Micro Hei", "WenQuanYi Zen Hei", "ST Heiti", SimHei, "WenQuanYi Zen Hei Sharp", sans-serif;
+  margin: 0;
+}
+
+.container {
+  background-color: rgb(197, 197, 102);
+  display: grid;
+  grid-template-rows: 240px 100px 500px;
+  grid-template-columns: 1fr 1fr;
+  place-items: center;
+  gap: 10px;
+  height: 100vh;
+}
+
+.intro {
+  padding: 20px;
+  & p {
+    font-size: 1.2em;
+    margin: 20px 15%;
+  }
+  & div {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 10px;
+    & input {
+      padding: 6px;
+    }
+  }
+}
+
 .board {
-  background-color: rgb(165, 165, 83);
+  background-color: rgb(26, 168, 161);
   width: 400px;
   height: 400px;
   padding: 10px;
@@ -7,6 +39,48 @@
   grid-template-rows: repeat(3, 1fr);
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
+  box-sizing: border-box;
+  border-radius: 20px;
+}
+
+.board > button {
+  font-size: 4em;
+  border-radius: 50%;
+  border: none;
+  color: white;
+  background-color: lightgray;
+}
+
+button:hover {
+  cursor: pointer;
+  opacity: 0.5;
+} 
+
+.board > .player-movex {
+  background-color: red;
+}
+
+.board > .player-moveo {
+  background-color: blue;
+}
+
+.winner-display {
+  grid-row: 1 / 4;
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  & h1 {
+    font-size: 5em;
+  }
+  & button {
+    font-size: 3em;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: none;
+    background-color: green;
+    color: white;
+  }
 }
 
 .disableBoard {

@@ -177,8 +177,8 @@ const game = (() => {
 const displayController = (() => {
   const boardDiv = document.querySelector('.board');
   const turnh1 = document.querySelector('.turn');
-  const winnerDisplay = document.querySelector('.winner-displayer');
-  const playAgainBtn = document.querySelector('.winner-displayer > button');
+  const winnerDisplay = document.querySelector('.winner-display');
+  const playAgainBtn = document.querySelector('.winner-display > button');
   const playerOne = document.querySelector('#playerOneName');
   const playerTwo = document.querySelector('#playerTwoName');
 
@@ -189,6 +189,11 @@ const displayController = (() => {
       row.forEach(cell => {
         const btn = document.createElement('button');
         btn.textContent = cell.getValue();
+        if(cell.getValue() === 'X') {
+          btn.classList.add('player-movex');
+        } else if(cell.getValue() === 'O') {
+          btn.classList.add('player-moveo');
+        }
         btn.setAttribute('data-row', cell.getIndexs().row);
         btn.setAttribute('data-col', cell.getIndexs().col);
         boardDiv.appendChild(btn);
@@ -230,9 +235,9 @@ const displayController = (() => {
     game.playAgain();
     updateScreen();
     boardDiv.classList.remove('disableBoard');
-    const playBtn = document.querySelector('.winner-displayer > button');
+    const playBtn = document.querySelector('.winner-display > button');
     playBtn.textContent = '重新开始';
-    const resulth1 = document.querySelector('.winner-displayer > h1');
+    const resulth1 = document.querySelector('.winner-display > h1');
     if (resulth1) {
       winnerDisplay.removeChild(resulth1);
     }
@@ -245,6 +250,5 @@ const displayController = (() => {
     game.setPlayerName(Number(input.dataset.playerIndex), input.value);
     updateScreen();
   }
-
   updateScreen();
 })();
