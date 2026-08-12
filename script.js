@@ -153,6 +153,7 @@ const game = (() => {
     if(winner) {
       console.log(`获胜者是${winner.getName()}`);
     }else if(cellEmptyNum === 0) {
+      winner = {result: 'tie'};
       console.log('平局!');
     }
 
@@ -187,6 +188,7 @@ const game = (() => {
 const displayController = (() => {
   const boardDiv = document.querySelector('.board');
   const turnh1 = document.querySelector('.turn');
+  const winnerDisplay = document.querySelector('.winner-displayer');
 
   function updateScreen() {
     boardDiv.innerHTML = '';
@@ -206,12 +208,40 @@ const displayController = (() => {
 
   boardDiv.addEventListener('click', playerMoveHandler);
   function playerMoveHandler(e) {
+    if(!e.target.dataset.row || !e.target.dataset.col) {
+      return;
+    }
     const rowIndex = e.target.dataset.row;
     const colIndex = e.target.dataset.col;
   
     game.playRound(rowIndex, colIndex);
     updateScreen();
 
+    // 获取游戏赢家
+    const winner = game.getWinner();
+    if(winner) {
+      let displayMsg;
+      if(winner.result === 'tie') {
+        displayMsg = '平局';
+      } else {
+        displayMsg = `赢家是${winner.getName()}!`;
+      }
+      const winnerh1 = document.createElement('h1');
+      winnerh1.textContent = displayMsg;
+      winnerDisplay.appendChild(winnerh1);
+      const playAgainBtn = document.createElement('button');
+      playAgainBtn.textContent = '重新开始';
+      playAgainBtn.addEventListener('click', playAgain);
+      winnerDisplay.appendChild(playAgainBtn);
+      boardDiv.classList.toggle('disableBoard');
+    }
+  }
+
+  function playAgain() {
+    game.playAgain();
+    updateScreen();
+    boardDiv.classList.toggle('disableBoard');
+    winnerDisplay.innerHTML = '';
   }
 
   updateScreen();
